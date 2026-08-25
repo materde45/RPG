@@ -53,20 +53,20 @@ public class Cofres {
         } else if (probabilidad < 0.70) { // CORRECCIÓN: Estaba en 0.30, lo que bloqueaba este premio
             this.contenido.add(new Pocion(5, "Poción Mediana de Vida", 75, 0, 0, false, false, 0));
         } else {
-            this.contenido.add(new Pocion(5, "Bebida Energética", 0, 60, 0, false, false, 0));
+            this.contenido.add(new Pocion(6, "Bebida Energética", 0, 60, 0, false, false, 0));
         }
     }
 
     public void contenidoCofreOro(){
         double probabilidad = Math.random();
 
-        this.contenido.add(new Pocion(5, "Poción Mayor de Vida", 150, 0, 0, false, false, 0));
-        this.contenido.add(new Pocion(6, "Brebaje del Campeón", 0, 100, 100, false, false, 0));
+        this.contenido.add(new Pocion(7, "Poción Mayor de Vida", 150, 0, 0, false, false, 0));
+        this.contenido.add(new Pocion(8, "Brebaje del Campeón", 0, 100, 100, false, false, 0));
 
         // 20% de probabilidad de trampa
         if (probabilidad > 0.80) {
             // CORRECCIÓN: Se cambió a 'true' en el parámetro de veneno
-            this.contenido.add(new Pocion(7, "Poción Sospechosa", 0, 0, 0, true, false, 0));
+            this.contenido.add(new Pocion(9, "Poción Sospechosa", 0, 0, 0, true, false, 0));
         }
     }
 

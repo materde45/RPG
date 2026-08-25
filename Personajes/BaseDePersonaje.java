@@ -1,5 +1,6 @@
 package Personajes;
 
+import Personajes.XP;
 import Objetos.Arma;
 import Objetos.Pocion;
 import java.util.ArrayList;
@@ -22,6 +23,7 @@ public abstract class BaseDePersonaje {
     private List<Pocion> inventario;
     private Arma armaEquipada;
     private int puntosDeExperiencia;
+    public XP sistemaExperiencia;
 
 
     public BaseDePersonaje(String nombre, double vida, double defMagic, double defFisica, double damageMagic, double damageFisic,double mana, double energia) {
@@ -36,10 +38,36 @@ public abstract class BaseDePersonaje {
         this.vidaMax = vida;
         this.manaMax = mana;
         this.energiaMax = energia;
+        this.sistemaExperiencia = new XP(100.0);
 
         this.listaAtaques = new ArrayList<>();
         this.inventario = new ArrayList<>();
 
+    }
+
+    public void recibirExperiencia(double cantidadObtenida) {
+        // Guardamos en qué nivel estamos antes de sumar la XP
+        int nivelAntes = this.sistemaExperiencia.nivel;
+
+        // Le pasamos la XP al motor que creaste
+        this.sistemaExperiencia.ganarXp(cantidadObtenida);
+
+        // Si el nivel de ahora es mayor al de antes, ¡subimos de nivel!
+        if (this.sistemaExperiencia.nivel > nivelAntes) {
+            aplicarMejorasDeNivel();
+        }
+    }
+
+    private void aplicarMejorasDeNivel() {
+        this.vidaMax += 20;
+        this.manaMax += 10;
+
+
+        this.vida = this.vidaMax;
+        this.mana = this.manaMax;
+        this.energia = this.energiaMax;
+
+        System.out.println("💪 ¡Tus estadísticas han aumentado y tu salud se ha restaurado por completo!");
     }
 
     public void aprenderAtaque(Ataque nuevoAtaque) {

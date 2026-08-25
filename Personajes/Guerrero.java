@@ -1,5 +1,7 @@
 package Personajes;
 
+import Objetos.Arma;
+
 public class Guerrero extends BaseDePersonaje{
 
 
@@ -8,6 +10,8 @@ public class Guerrero extends BaseDePersonaje{
 
         this.aprenderAtaque(new Ataque("Corte Feroz", 80, "Fisico",0,50));
         this.aprenderAtaque(new Ataque("Golpe de Escudo", 30, "Fisico",0,50));
+
+        this.equiparArma(new Arma("Espada Larga", 20, 0, "Una espada de acero brillante."));
     }
 
 
