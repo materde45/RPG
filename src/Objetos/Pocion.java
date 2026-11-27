@@ -1,6 +1,8 @@
 package Objetos;
 
 import Personajes.BaseDePersonaje;
+import Personajes.Efecto;
+import Personajes.TipoEfecto;
 
 public class Pocion {
     private String nombre;
@@ -38,7 +40,8 @@ public class Pocion {
             consumidor.recuperarEnergia(this.regEnergia);
         }
         if (this.veneno) {
-            System.out.println("¡La poción estaba envenenada!");
+            System.out.println("☠️ ¡La poción estaba envenenada!");
+            consumidor.aplicarEfecto(new Efecto("Veneno", TipoEfecto.VENENO, 3, 15));
         }
     }
 
