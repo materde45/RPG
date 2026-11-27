@@ -31,7 +31,7 @@ public class Esqueletos extends BaseDePersonaje{
         if (this.getVida() <= 0) {
             double probabilidad = Math.random();
             if (probabilidad < 0.30) {
-                this.setVida(350); // O idealmente this.setVida(this.getVidaMax());
+                this.setVida(this.getVidaMax());
                 System.out.println("\n💀 ¡Los huesos se ensamblan de nuevo! El Esqueleto se levanta con toda su vida.");
             }
         }

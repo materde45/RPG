@@ -36,8 +36,6 @@ public class Dragon extends BaseDePersonaje {
     public void ejecutarPasivaDeArea(BaseDePersonaje objetivo) {
         System.out.println("\n🔥 ¡El calor abrasador del Dragón quema a sus enemigos!");
 
-        // Le aplicamos daño mágico constante al objetivo.
-        // Como pasa por "recibirDamageMagic", será mitigado por la defensa mágica de tu jugador.
         objetivo.recibirDano(30.0, TipoDano.MAGICO);
     }
 }
