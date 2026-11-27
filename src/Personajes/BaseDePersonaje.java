@@ -76,53 +76,35 @@ public abstract class BaseDePersonaje {
         this.listaAtaques.add(nuevoAtaque);
     }
 
-    public void recibirDamageMagic(double danoEntrante) {
-        // 1. Pasiva al recibir daño mágico
-        double danoFiltrado = evaluarPasivaAlRecibirDano(danoEntrante, TipoDano.MAGICO);
-        if (danoFiltrado <= 0) return; // Si la pasiva esquivó o anuló todo el daño
-
-        // 2. Calcular defensa total (Base + Armadura/Escudo)
-        double defensaTotal = this.defMagic;
-        if (this.escudoOArmaduraEquipada != null) {
-            defensaTotal += this.escudoOArmaduraEquipada.getBonoDefMagico();
-        }
-
-        // 3. Reducción porcentual basada en la Defensa Mágica Total
-        double multiplicadorMitigacion = 100.0 / (100.0 + defensaTotal);
-        double danoReal = danoFiltrado * multiplicadorMitigacion;
-
-        // Redondeamos a un decimal para que la consola se vea más limpia
-        danoReal = Math.round(danoReal * 10.0) / 10.0;
-
-        // 4. Aplicar daño a la vida
-        this.vida -= danoReal;
-        if (this.vida < 0) this.vida = 0;
-
-        System.out.println("🛡️ " + this.nombre + " mitiga parte del impacto mágico y recibe " + danoReal + " de daño. Vida restante: " + this.vida);
-    }
-
-    public void recibirDamageFisico(double danoEntrante) {
-        // 1. Pasiva al recibir daño físico
-        double danoFiltrado = evaluarPasivaAlRecibirDano(danoEntrante, TipoDano.FISICO);
+    public void recibirDano(double danoEntrante, TipoDano tipo) {
+        // 1. Pasiva al recibir daño
+        double danoFiltrado = evaluarPasivaAlRecibirDano(danoEntrante, tipo);
         if (danoFiltrado <= 0) return;
 
-        // 2. Calcular defensa total (Base + Armadura/Escudo)
-        double defensaTotal = this.defFisica;
-        if (this.escudoOArmaduraEquipada != null) {
-            defensaTotal += this.escudoOArmaduraEquipada.getBonoDefFisico();
+        // 2. Defensa según el tipo de daño
+        double defensaTotal;
+        if (tipo == TipoDano.MAGICO) {
+            defensaTotal = this.defMagic;
+            if (this.escudoOArmaduraEquipada != null) {
+                defensaTotal += this.escudoOArmaduraEquipada.getBonoDefMagico();
+            }
+        } else {
+            defensaTotal = this.defFisica;
+            if (this.escudoOArmaduraEquipada != null) {
+                defensaTotal += this.escudoOArmaduraEquipada.getBonoDefFisico();
+            }
         }
 
-        // 3. Reducción porcentual basada en la Defensa Física Total
-        double multiplicadorMitigacion = 100.0 / (100.0 + defensaTotal);
-        double danoReal = danoFiltrado * multiplicadorMitigacion;
-
+        // 3. Mitigación (ahora la fórmula existe en un solo lugar)
+        double danoReal = danoFiltrado * (100.0 / (100.0 + defensaTotal));
         danoReal = Math.round(danoReal * 10.0) / 10.0;
 
-        // 4. Aplicar daño a la vida
-        this.vida -= danoReal;
-        if (this.vida < 0) this.vida = 0;
+        // 4. Aplicar daño
+        this.vida = Math.max(0, this.vida - danoReal);
 
-        System.out.println("🛡️ " + this.nombre + " mitiga el golpe y recibe " + danoReal + " de daño físico. Vida restante: " + this.vida);
+        String tipoTexto = (tipo == TipoDano.MAGICO) ? "mágico" : "físico";
+        System.out.println("🛡️ " + this.nombre + " recibe " + danoReal + " de daño " + tipoTexto
+                + ". Vida restante: " + this.vida);
     }
 
     public void usarAtaque(int indiceAtaque, BaseDePersonaje objetivo) {
@@ -141,30 +123,23 @@ public abstract class BaseDePersonaje {
             this.mana -= ataqueElegido.getGastoMana();
             this.energia -= ataqueElegido.getGastoEnergia();
 
-            // ----------------- ATAQUE MÁGICO -----------------
-            if (ataqueElegido.getTipo() == TipoDano.MAGICO) {
+            TipoDano tipo = ataqueElegido.getTipo();
 
-                double danoTotal = this.damageMagic + ataqueElegido.getPoder();
+            // Daño base: poder del ataque + daño del personaje según el tipo
+            double danoTotal = ataqueElegido.getPoder()
+                    + (tipo == TipoDano.MAGICO ? this.damageMagic : this.damageFisic);
 
-                if (this.armaEquipada != null) {
-                    danoTotal += this.armaEquipada.getBonoDanoMagico();
-                }
-
-                danoTotal = evaluarPasivaAlAtacar(danoTotal);
-                objetivo.recibirDamageMagic(danoTotal);
-
-                // ----------------- ATAQUE FÍSICO -----------------
-            } else if (ataqueElegido.getTipo() == TipoDano.FISICO) {
-
-                double danoTotal = this.damageFisic + ataqueElegido.getPoder();
-
-                if (this.armaEquipada != null) {
-                    danoTotal += this.armaEquipada.getBonoDanoFisico();
-                }
-
-                danoTotal = evaluarPasivaAlAtacar(danoTotal);
-                objetivo.recibirDamageFisico(danoTotal);
+            // Bono del arma según el tipo
+            if (this.armaEquipada != null) {
+                danoTotal += (tipo == TipoDano.MAGICO)
+                        ? this.armaEquipada.getBonoDanoMagico()
+                        : this.armaEquipada.getBonoDanoFisico();
             }
+
+            // Pasiva al atacar (Enano, Vaquero...)
+            danoTotal = evaluarPasivaAlAtacar(danoTotal);
+
+            objetivo.recibirDano(danoTotal, tipo);
 
         } else if (this.mana < ataqueElegido.getGastoMana()) {
             System.out.println(this.nombre + " falló al hacer su ataque, no le queda Maná");

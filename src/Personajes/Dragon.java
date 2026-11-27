@@ -38,6 +38,6 @@ public class Dragon extends BaseDePersonaje {
 
         // Le aplicamos daño mágico constante al objetivo.
         // Como pasa por "recibirDamageMagic", será mitigado por la defensa mágica de tu jugador.
-        objetivo.recibirDamageMagic(30.0);
+        objetivo.recibirDano(30.0, TipoDano.MAGICO);
     }
 }

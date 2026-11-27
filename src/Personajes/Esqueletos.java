@@ -21,14 +21,8 @@ public class Esqueletos extends BaseDePersonaje{
     }
 
     @Override
-    public void recibirDamageFisico(double dano) {
-        super.recibirDamageFisico(dano); // Ejecuta el cálculo de daño normal de la clase base
-        evaluarResurreccion();
-    }
-
-    @Override
-    public void recibirDamageMagic(double dano) {
-        super.recibirDamageMagic(dano); // Ejecuta el cálculo de daño mágico normal
+    public void recibirDano(double dano, TipoDano tipo) {
+        super.recibirDano(dano, tipo);
         evaluarResurreccion();
     }
 
