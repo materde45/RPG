@@ -43,6 +43,9 @@ public class Pocion {
             System.out.println("☠️ ¡La poción estaba envenenada!");
             consumidor.aplicarEfecto(new Efecto("Veneno", TipoEfecto.VENENO, 3, 15));
         }
+        if (this.antidoto) {
+            consumidor.quitarEfectos(TipoEfecto.VENENO);
+        }
     }
 
     public String getNombre() {

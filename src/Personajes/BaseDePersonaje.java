@@ -101,7 +101,7 @@ public abstract class BaseDePersonaje {
         danoReal = Math.round(danoReal * 10.0) / 10.0;
 
         // 4. Aplicar daño
-        this.vida = Math.max(0, this.vida - danoReal);
+        setVida(this.vida - danoReal);
 
         String tipoTexto = (tipo == TipoDano.MAGICO) ? "mágico" : "físico";
         System.out.println("🛡️ " + this.nombre + " recibe " + danoReal + " de daño " + tipoTexto
@@ -154,6 +154,16 @@ public abstract class BaseDePersonaje {
         System.out.println("⚠️ ¡" + this.getNombre() + " ahora sufre de [" + nuevoEfecto.getNombre() + "] durante " + nuevoEfecto.getDuracionTurnos() + " turnos!");
     }
 
+    public void quitarEfectos(TipoEfecto tipo) {
+        boolean habiaAlguno = this.listaEfectos.removeIf(efecto -> efecto.getTipo() == tipo);
+
+        if (habiaAlguno) {
+            System.out.println("✨ " + this.nombre + " se ha curado de " + tipo + ".");
+        } else {
+            System.out.println(this.nombre + " no tenía ningún efecto de " + tipo + ".");
+        }
+    }
+
     public boolean procesarEfectosInicioTurno() {
         boolean estaAturdido = false;
         List<Efecto> efectosFinalizados = new ArrayList<>();
@@ -163,7 +173,7 @@ public abstract class BaseDePersonaje {
             switch (efecto.getTipo()) {
                 case VENENO -> {
                     double nuevaVida = this.getVida() - efecto.getPotencia();
-                    this.setVida(Math.max(0, nuevaVida));
+                    this.setVida(nuevaVida);
                     System.out.println("🧪 💥 ¡" + this.getNombre() + " sufre " + efecto.getPotencia() + " de daño por veneno! (Vida: " + this.getVida() + ")");
                 }
                 case ATURDIMIENTO -> {
@@ -207,8 +217,7 @@ public abstract class BaseDePersonaje {
     }
 
     public void recuperarVida(double cantidad) {
-        this.vida += cantidad;
-        if (this.vida > this.vidaMax) this.vida = this.vidaMax;
+        setVida(this.vida + cantidad);
         System.out.println(this.nombre + " recupera vida. Actual: " + this.vida + "/" + this.vidaMax);
     }
 
@@ -264,7 +273,15 @@ public abstract class BaseDePersonaje {
     public String getNombre() { return nombre; }
 
     public double getVida() { return vida; }
-    public void setVida(double vida) { this.vida = vida; }
+    public void setVida(double nuevaVida) {
+        if (nuevaVida < 0) {
+            this.vida = 0;
+        } else if (nuevaVida > this.vidaMax) {
+            this.vida = vidaMax;
+        } else {
+            this.vida = nuevaVida;
+        }
+    }
 
     public double getDamageMagic() { return damageMagic; }
     public void setDamageMagic(double damageMagic) { this.damageMagic = damageMagic; }
