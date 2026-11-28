@@ -43,6 +43,10 @@ public class Pocion {
             System.out.println("☠️ ¡La poción estaba envenenada!");
             consumidor.aplicarEfecto(new Efecto("Veneno", TipoEfecto.VENENO, 3, 15));
         }
+        if (this.debilidad > 0) {
+            System.out.println("🥴 ¡La poción te deja sin fuerzas!");
+            consumidor.aplicarEfecto(new Efecto("Debilidad", TipoEfecto.DEBILIDAD, 3, this.debilidad));
+        }
         if (this.antidoto) {
             consumidor.quitarEfectos(TipoEfecto.VENENO);
         }
@@ -78,4 +82,5 @@ public class Pocion {
     public boolean getAntidoto() {
         return antidoto; }
 }
+
 

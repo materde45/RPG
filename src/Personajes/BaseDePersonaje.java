@@ -140,6 +140,13 @@ public abstract class BaseDePersonaje {
             // Pasiva al atacar (Enano, Vaquero...)
             danoTotal = evaluarPasivaAlAtacar(danoTotal);
 
+            double debilidad = potenciaDeEfecto(TipoEfecto.DEBILIDAD);
+            if (debilidad > 0) {
+                danoTotal = danoTotal * (1 - debilidad);
+                System.out.println("😩 " + this.nombre + " está debilitado: su golpe pierde un "
+                        + Math.round(debilidad * 100) + "% de fuerza.");
+            }
+
             objetivo.recibirDano(danoTotal, tipo);
 
         } else if (this.mana < ataqueElegido.getGastoMana()) {
@@ -154,6 +161,14 @@ public abstract class BaseDePersonaje {
         System.out.println("⚠️ ¡" + this.getNombre() + " ahora sufre de [" + nuevoEfecto.getNombre() + "] durante " + nuevoEfecto.getDuracionTurnos() + " turnos!");
     }
 
+    public double potenciaDeEfecto(TipoEfecto tipo) {
+        return this.listaEfectos.stream()
+                .filter(efecto -> efecto.getTipo() == tipo)
+                .mapToDouble(Efecto::getPotencia)
+                .max()
+                .orElse(0);
+    }
+
     public void quitarEfectos(TipoEfecto tipo) {
         boolean habiaAlguno = this.listaEfectos.removeIf(efecto -> efecto.getTipo() == tipo);
 
@@ -166,38 +181,37 @@ public abstract class BaseDePersonaje {
 
     public boolean procesarEfectosInicioTurno() {
         boolean estaAturdido = false;
-        List<Efecto> efectosFinalizados = new ArrayList<>();
 
+        // 1. Primero quitamos los efectos que ya se agotaron en el turno anterior
+        this.listaEfectos.removeIf(efecto -> {
+            if (efecto.getDuracionTurnos() <= 0) {
+                System.out.println("✨ El efecto [" + efecto.getNombre() + "] ha terminado en " + this.nombre + ".");
+                return true;
+            }
+            return false;
+        });
+
+        // 2. Aplicamos los efectos que siguen activos y gastamos un turno de cada uno
         for (Efecto efecto : this.listaEfectos) {
 
             switch (efecto.getTipo()) {
                 case VENENO -> {
-                    double nuevaVida = this.getVida() - efecto.getPotencia();
-                    this.setVida(nuevaVida);
+                    this.setVida(Math.max(0, this.getVida() - efecto.getPotencia()));
                     System.out.println("🧪 💥 ¡" + this.getNombre() + " sufre " + efecto.getPotencia() + " de daño por veneno! (Vida: " + this.getVida() + ")");
                 }
                 case ATURDIMIENTO -> {
                     estaAturdido = true;
                     System.out.println("💫 ¡" + this.getNombre() + " está aturdido y no podrá actuar este turno!");
                 }
-                default -> { } // ESCUDO y DEBILIDAD todavía no hacen nada aquí
+                default -> { } // DEBILIDAD se aplica al atacar; ESCUDO todavía no hace nada
             }
 
-            // Reducimos el contador de turnos del efecto
             efecto.reducirDuracion();
-            if (efecto.getDuracionTurnos() <= 0) {
-                efectosFinalizados.add(efecto);
-            }
-        }
-
-        // Limpiamos los efectos que ya expiraron
-        for (Efecto exp : efectosFinalizados) {
-            this.listaEfectos.remove(exp);
-            System.out.println("✨ El efecto [" + exp.getNombre() + "] ha terminado en " + this.getNombre() + ".");
         }
 
         return estaAturdido; // Devuelve true si el personaje pierde su turno por aturdimiento
     }
+
 
     public void equiparArma(Arma nuevaArma) {
         this.armaEquipada = nuevaArma;
