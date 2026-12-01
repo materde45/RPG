@@ -33,8 +33,12 @@ La idea es construir un núcleo de juego sólido (combate, personajes, objetos, 
 
 ### Efectos de estado
 Sistema de efectos con duración en turnos (`Efecto` + `enum TipoEfecto`):
-- **Veneno:** daño al inicio de cada turno.
+- **Veneno:** daño al inicio de cada turno. Lo aplica la *Poción Sospechosa*, una trampa del cofre de oro.
+- **Debilidad:** el personaje hace un porcentaje menos de daño mientras dura.
 - **Aturdimiento:** el personaje pierde su turno.
+- **Antídoto:** elimina el veneno activo.
+
+Los efectos se acumulan, cada uno con su propia duración, y se retiran solos al agotarse.
 
 ### IA enemiga
 `IAEnemigo` decide la acción de cada enemigo según la situación del combate:
@@ -100,7 +104,9 @@ src/
 ├── Motor/        → Bucle de combate (Pelear), IA enemiga, generador de enemigos
 ├── Objetos/      → Armas, armaduras, pociones y cofres
 ├── Personajes/   → BaseDePersonaje, clases jugables, enemigos, ataques, efectos y XP
-└── Main.java
+├── Main.java
+├── PruebaAntidoto.java   → Prueba del veneno y el antídoto
+└── PruebaDebilidad.java  → Prueba de la debilidad y su duración
 schema.sql        → Esquema de la base de datos
 ```
 
@@ -135,8 +141,9 @@ java -cp "out:sqlite-jdbc.jar" Main      # En Windows usa ";" en lugar de ":"
 - [x] Tipos de daño y efectos con `enum`
 - [x] Validación de entradas del jugador
 - [x] Base de datos para guardar partidas
-- [ ] Unificar el cálculo de daño físico y mágico en un solo método
-- [ ] Antídoto, debilidad y pociones envenenadas funcionales
+- [x] Unificar el cálculo de daño físico y mágico en un solo método
+- [x] Antídoto, debilidad y pociones envenenadas funcionales
+- [ ] Críticos con contador de rachas y crítico especial
 - [ ] Interfaz `Item` para guardar armas y armaduras en la mochila
 - [ ] Bucle principal completo: menú → elegir clase → salas → jefe final
 - [ ] Enemigos que escalan con el progreso del jugador
@@ -149,4 +156,3 @@ java -cp "out:sqlite-jdbc.jar" Main      # En Windows usa ";" en lugar de ":"
 ## 👤 Autor
 
 Desarrollado por **[materde45](https://github.com/materde45)** como proyecto de aprendizaje de Java.
-
