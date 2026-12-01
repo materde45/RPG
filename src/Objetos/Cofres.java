@@ -50,10 +50,12 @@ public class Cofres {
         double probabilidad = Math.random();
         if (probabilidad < 0.40) {
             this.contenido.add(new Pocion(4, "Elixir de Maná", 0, 0, 50, false, false, 0));
-        } else if (probabilidad < 0.70) { // CORRECCIÓN: Estaba en 0.30, lo que bloqueaba este premio
+        } else if (probabilidad < 0.65) {
             this.contenido.add(new Pocion(5, "Poción Mediana de Vida", 75, 0, 0, false, false, 0));
-        } else {
+        } else if (probabilidad < 0.90) {
             this.contenido.add(new Pocion(6, "Bebida Energética", 0, 60, 0, false, false, 0));
+        } else {
+            this.contenido.add(new Pocion(10, "Brebaje Turbio", 0, 0, 0, false, false, 0.30));
         }
     }
 
@@ -66,7 +68,7 @@ public class Cofres {
         // 20% de probabilidad de trampa
         if (probabilidad > 0.80) {
             // CORRECCIÓN: Se cambió a 'true' en el parámetro de veneno
-            this.contenido.add(new Pocion(9, "Poción Sospechosa", 0, 0, 0, true, false, 0));
+            this.contenido.add(new Pocion(9, "Poción Sospechosa", 0, 0, 0, true, false, 0.20));
         }
     }
 
